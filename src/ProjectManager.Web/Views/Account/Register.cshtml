@@ -1,0 +1,30 @@
+@model ProjectManager.Web.Models.RegisterVm
+@{
+    ViewData["Title"] = "Реєстрація";
+}
+<section class="mx-auto" style="max-width: 36rem">
+    <p class="text-uppercase small fw-semibold text-secondary">Обліковий запис</p>
+    <h1>Реєстрація</h1>
+    <p>Створіть обліковий запис, щоб працювати з проєктами й завданнями команди.</p>
+    <div class="card p-4 border-0 shadow-sm">
+        <form asp-controller="Account" asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="mb-3"><label asp-for="DisplayName" class="form-label"></label>
+                <input asp-for="DisplayName" class="form-control" autocomplete="name" maxlength="80" required />
+                <span asp-validation-for="DisplayName" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" maxlength="254" required />
+                <span asp-validation-for="Email" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" minlength="12" maxlength="128" required aria-describedby="password-rules" />
+                <div class="form-text" id="password-rules">12–128 символів, велика й мала літери латиниці, цифра та спеціальний символ.</div>
+                <span asp-validation-for="Password" class="text-danger"></span></div>
+            <div class="mb-4"><label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" minlength="12" maxlength="128" required />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span></div>
+            <button class="btn btn-primary" type="submit">Створити обліковий запис</button>
+            <a asp-action="Login" class="btn btn-link">Уже є обліковий запис?</a>
+        </form>
+    </div>
+</section>
+
