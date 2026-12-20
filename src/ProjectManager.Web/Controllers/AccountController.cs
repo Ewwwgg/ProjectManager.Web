@@ -103,6 +103,40 @@ public sealed class AccountController(
         return RedirectToAction(nameof(Login));
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Profile()
+    {
+        var user = await users.GetUserAsync(User);
+        if (user is null) return Challenge();
+        ViewData["Email"] = user.Email;
+        ViewData["Roles"] = string.Join(", ", await users.GetRolesAsync(user));
+        return View(new ProfileVm { DisplayName = user.DisplayName, DeadlineReminders = user.DeadlineReminders });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Profile(ProfileVm input)
+    {
+        var user = await users.GetUserAsync(User);
+        if (user is null) return Challenge();
+        if (ModelState.IsValid)
+        {
+            user.DisplayName = input.DisplayName.Trim();
+            user.DeadlineReminders = input.DeadlineReminders;
+            var result = await users.UpdateAsync(user);
+            if (result.Succeeded)
+            {
+                await signIn.RefreshSignInAsync(user);
+                TempData["Status"] = "Налаштування збережено.";
+                return RedirectToAction(nameof(Profile));
+            }
+
+            foreach (var error in result.Errors) ModelState.AddModelError("", AccountErrors.Localize(error));
+        }
+        ViewData["Email"] = user.Email;
+        ViewData["Roles"] = string.Join(", ", await users.GetRolesAsync(user));
+        return View(input);
+    }
+
     [HttpGet, AllowAnonymous]
     public IActionResult AccessDenied()
     {

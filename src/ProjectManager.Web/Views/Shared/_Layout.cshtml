@@ -16,6 +16,7 @@
         <nav class="pm-nav" aria-label="Головне меню">
             <a href="/" class="@(Context.Request.Path == "/" ? "pm-current" : "")"><span aria-hidden="true">▦</span>Огляд</a>
             <a href="/Projects" class="@(Context.Request.Path.StartsWithSegments("/Projects") ? "pm-current" : "")"><span aria-hidden="true">◫</span>Проєкти</a>
+            <a href="/Account/Profile"><span aria-hidden="true">⚙</span>Налаштування</a>
             @if (User.IsInRole("Admin"))
             {
                 <a href="/Admin"><span aria-hidden="true">◎</span>Користувачі</a>
@@ -29,6 +30,7 @@
             <div class="pm-account">
             @if (User.Identity?.IsAuthenticated == true)
             {
+                <a href="/Account/Profile" class="pm-user">@User.Identity.Name</a>
                 <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="btn btn-sm btn-outline-secondary">Вийти</button></form>
             }
             else

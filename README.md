@@ -1,6 +1,6 @@
 # ProjectManager.Web
 
-Етап: **identity**. Додати управління ролями та Identity Razor Pages.
+Етап: **authorization-registration**. Додати профіль користувача та завершити сесію.
 
 Навчальний проєкт IT STEP, Скіденець Єгор (PV411).
 

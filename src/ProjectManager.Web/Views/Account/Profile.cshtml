@@ -1,0 +1,25 @@
+@model ProjectManager.Web.Models.ProfileVm
+@{
+    ViewData["Title"] = "Профіль і налаштування";
+}
+<section style="max-width: 40rem">
+    <p class="text-uppercase small fw-semibold text-secondary">Налаштування</p>
+    <h1>Мій профіль</h1>
+    <dl class="row">
+        <dt class="col-sm-4">Електронна пошта</dt><dd class="col-sm-8 text-break">@ViewData["Email"]</dd>
+        <dt class="col-sm-4">Ролі</dt><dd class="col-sm-8">@ViewData["Roles"]</dd>
+    </dl>
+    <div class="card p-4 border-0 shadow-sm">
+        <form asp-action="Profile" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="mb-3"><label asp-for="DisplayName" class="form-label"></label>
+                <input asp-for="DisplayName" class="form-control" maxlength="80" required autocomplete="name" />
+                <span asp-validation-for="DisplayName" class="text-danger"></span></div>
+            <div class="form-check mb-3">
+                <input asp-for="DeadlineReminders" class="form-check-input" />
+                <label asp-for="DeadlineReminders" class="form-check-label"></label>
+            </div>
+            <button class="btn btn-primary" type="submit">Зберегти налаштування</button>
+        </form>
+    </div>
+</section>
