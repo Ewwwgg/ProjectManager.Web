@@ -86,6 +86,44 @@ public sealed class APIUsersController(
         return Ok(new ApiCurrentUser(user.Id, user.Email!, user.DisplayName, (await users.GetRolesAsync(user)).ToList()));
     }
 
+    [HttpPost("roles")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> CreateRole(ApiCreateRoleRequest input)
+    {
+        if (!await IsCurrentAdmin()) return Forbid(JwtBearerDefaults.AuthenticationScheme);
+        var name = input.Role.Trim();
+        if (await roles.RoleExistsAsync(name))
+            return Conflict(new ProblemDetails { Status = StatusCodes.Status409Conflict, Title = "Така роль уже існує." });
+        var result = await roles.CreateAsync(new IdentityRole(name));
+        return result.Succeeded ? StatusCode(StatusCodes.Status201Created, new { role = name }) : IdentityErrors(result);
+    }
+
+    [HttpPost("roles/assign")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> AssignRole(ApiAssignRoleRequest input)
+    {
+        if (!await IsCurrentAdmin()) return Forbid(JwtBearerDefaults.AuthenticationScheme);
+        var user = await users.FindByIdAsync(input.UserId);
+        if (user is null) return NotFound(new ProblemDetails { Status = StatusCodes.Status404NotFound, Title = "Користувача не знайдено." });
+        var role = await roles.FindByNameAsync(input.Role.Trim());
+        if (role?.Name is null) return FieldError(nameof(input.Role), "Такої ролі не існує.");
+        if (await users.IsInRoleAsync(user, role.Name)) return NoContent();
+        var result = await users.AddToRoleAsync(user, role.Name);
+        if (!result.Succeeded) return IdentityErrors(result);
+        await users.UpdateSecurityStampAsync(user);
+        return NoContent();
+    }
+
+    private async Task<bool> IsCurrentAdmin()
+    {
+        var user = await users.GetUserAsync(User);
+        return user is not null && await users.IsInRoleAsync(user, "Admin");
+    }
+
     private IActionResult FieldError(string name, string message)
     {
         ModelState.AddModelError(name, message);
