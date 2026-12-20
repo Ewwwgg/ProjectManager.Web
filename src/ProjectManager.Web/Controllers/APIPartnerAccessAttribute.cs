@@ -13,11 +13,21 @@ namespace ProjectManager.Web.Controllers;
 public sealed class ApiPartnerAccessAttribute() : TypeFilterAttribute(typeof(ApiPartnerAccessFilter)) { }
 
 public sealed class ApiPartnerAccessFilter(
-    IAntiforgery antiforgery) : IAsyncAuthorizationFilter
+    IAntiforgery antiforgery,
+    UserManager<ApplicationUser> users) : IAsyncAuthorizationFilter
 {
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
     {
         var http = context.HttpContext;
+        var bearer = await http.AuthenticateAsync(JwtBearerDefaults.AuthenticationScheme);
+        if (bearer.Succeeded && bearer.Principal is { } principal)
+        {
+            var partner = await users.GetUserAsync(principal);
+            if (!principal.IsInRole("Partner") || partner is null || !await users.IsInRoleAsync(partner, "Partner"))
+                context.Result = new ForbidResult(JwtBearerDefaults.AuthenticationScheme);
+            return;
+        }
+
         var method = http.Request.Method;
         if (HttpMethods.IsGet(method) || HttpMethods.IsHead(method) || HttpMethods.IsOptions(method))
             return;

@@ -28,7 +28,14 @@ builder.Services.ConfigureApplicationCookie(o => {
     o.Events.OnRedirectToLogin = ctx => CookieRedirect(ctx.Request, ctx.Response, 401, ctx.RedirectUri);
     o.Events.OnRedirectToAccessDenied = ctx => CookieRedirect(ctx.Request, ctx.Response, 403, ctx.RedirectUri);
 });
-builder.Services.AddAuthorization(o => o.AddPolicy("PartnerProjects", p => p.RequireAuthenticatedUser().RequireRole("Partner")));
+builder.Services.AddAuthentication()
+    .AddPolicyScheme("AppOrBearer", "Сесія або JWT", o => o.ForwardDefaultSelector = context =>
+        context.Request.Headers.ContainsKey("Authorization") ? JwtBearerDefaults.AuthenticationScheme : IdentityConstants.ApplicationScheme)
+    .AddJwtBearer(o => {
+        o.MapInboundClaims = false;
+        o.TokenValidationParameters = JwtTokenService.GetValidationParameters(builder.Configuration);
+    });
+builder.Services.AddAuthorization(o => o.AddPolicy("PartnerProjects", p => p.AddAuthenticationSchemes("AppOrBearer").RequireAuthenticatedUser()));
 builder.Services.AddAntiforgery(o => { o.HeaderName = "X-CSRF-TOKEN"; o.Cookie.HttpOnly = true;
     o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always; });
 builder.Services.AddControllersWithViews(o => {
@@ -40,6 +47,7 @@ builder.Services.AddControllersWithViews(o => {
 builder.Services.AddRazorPages();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ProjectService>();
+builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("sql-server");
 builder.Services.AddRateLimiter(o => {
     o.RejectionStatusCode = 429;
