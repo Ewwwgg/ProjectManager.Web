@@ -46,12 +46,24 @@ builder.Services.AddRateLimiter(o => {
     o.AddPolicy("credentials", c => RateLimitPartition.GetFixedWindowLimiter(c.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
 });
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(o => {
+    o.SwaggerDoc("v1", new OpenApiInfo { Title = "ProjectManager API", Version = "v1", Description = "JWT для авторизованих партнерів; доступ обмежено проєктами власника або учасника." });
+    o.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme { Type = SecuritySchemeType.Http, Scheme = "bearer",
+        BearerFormat = "JWT", Description = "Введіть короткостроковий JWT. Для проєктів потрібна роль Partner." });
+    o.OperationFilter<SwaggerAuthFilter>();
+});
+
 var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/error");
     app.UseHsts();
     app.UseHttpsRedirection();
+}
+else
+{
+    app.UseSwagger(); app.UseSwaggerUI();
 }
 app.UseStaticFiles();
 app.UseRouting();

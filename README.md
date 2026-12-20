@@ -1,6 +1,6 @@
 # ProjectManager.Web
 
-Етап: **authorization-registration**. Додати профіль користувача та завершити сесію.
+Етап: **api-server**. Додати партнерський REST API і Swagger.
 
 Навчальний проєкт IT STEP, Скіденець Єгор (PV411).
 
