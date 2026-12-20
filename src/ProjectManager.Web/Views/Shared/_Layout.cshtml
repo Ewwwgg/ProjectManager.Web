@@ -16,6 +16,7 @@
         <nav class="pm-nav" aria-label="Головне меню">
             <a href="/" class="@(Context.Request.Path == "/" ? "pm-current" : "")"><span aria-hidden="true">▦</span>Огляд</a>
             <a href="/Projects" class="@(Context.Request.Path.StartsWithSegments("/Projects") ? "pm-current" : "")"><span aria-hidden="true">◫</span>Проєкти</a>
+            <a href="/Home/Workspace" class="@(Context.Request.Path.StartsWithSegments("/Home/Workspace") ? "pm-current" : "")"><span aria-hidden="true">✓</span>Завдання</a>
             <a href="/Account/Profile"><span aria-hidden="true">⚙</span>Налаштування</a>
             @if (User.IsInRole("Admin"))
             {

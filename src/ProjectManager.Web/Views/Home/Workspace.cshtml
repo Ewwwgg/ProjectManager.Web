@@ -1,0 +1,41 @@
+@{
+    ViewData["Title"] = "Завдання";
+}
+<section class="pm-hero"><div><p class="pm-eyebrow">РОБОЧИЙ ПРОСТІР <span aria-hidden="true">/</span> 02</p><h1>Проєкти та завдання</h1><p>Керуйте роботою команди через REST API.</p></div></section>
+<div id="pm-workspace" class="pm-workspace" data-user-id="@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)">
+    @Html.AntiForgeryToken()
+    <p id="pm-status" class="pm-status" role="status" aria-live="polite"></p>
+    <div class="pm-dashboard-cols">
+        <section class="pm-panel">
+            <header><h2>Проєкти</h2><button type="button" class="btn btn-primary btn-sm" id="new-project">+ Додати</button></header>
+            <label class="form-label" for="project-search">Пошук проєктів</label>
+            <input type="search" id="project-search" class="form-control" placeholder="Назва або опис">
+            <div id="project-items" class="pm-item-list"></div>
+        </section>
+        <section class="pm-panel">
+            <header><h2 id="task-heading">Завдання</h2><button type="button" class="btn btn-primary btn-sm" id="new-task" disabled>+ Додати</button></header>
+            <label class="form-label" for="task-filter">Статус завдання</label>
+            <select id="task-filter" class="form-select"><option value="all">Усі</option><option value="active">Активні</option><option value="completed">Виконані</option></select>
+            <div id="task-items" class="pm-item-list"></div>
+        </section>
+    </div>
+    <dialog id="pm-editor" aria-labelledby="editor-title">
+        <form id="pm-edit-form">
+            <h2 id="editor-title"></h2>
+            <label class="form-label" for="entry-title">Назва</label>
+            <input id="entry-title" class="form-control" required maxlength="100">
+            <label class="form-label" for="entry-description">Опис</label>
+            <textarea id="entry-description" class="form-control" maxlength="2000" rows="4"></textarea>
+            <div id="entry-task-fields" hidden>
+                <label class="form-label" for="entry-due">Термін</label>
+                <input id="entry-due" type="date" class="form-control">
+                <div class="form-check mt-3"><input id="entry-completed" class="form-check-input" type="checkbox"><label for="entry-completed" class="form-check-label">Виконано</label></div>
+            </div>
+            <p id="editor-error" class="text-danger" role="alert"></p>
+            <div class="pm-actions"><button type="button" class="btn btn-outline-secondary" id="close-editor">Скасувати</button><button type="submit" class="btn btn-primary">Зберегти</button></div>
+        </form>
+    </dialog>
+</div>
+@section Scripts {
+    <script src="~/js/workspace.js" asp-append-version="true" defer></script>
+}
