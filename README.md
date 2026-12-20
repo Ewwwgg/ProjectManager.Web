@@ -1,2 +1,7 @@
 # ProjectManager.Web
-Навчальна система керування проєктами та завданнями · ASP.NET Core MVC
+
+Етап: **shop-1**. Створити MVC, міграцію SQL Server і базовий каталог.
+
+Навчальний проєкт IT STEP, Скіденець Єгор (PV411).
+
+Для запуску потрібні .NET 10, SQL Server і рядок підключення в `ConnectionStrings__DefaultConnection`. Налаштуйте `Seed__AdminEmail`, `Seed__AdminPassword`, `Seed__DemoData=true` для демонстрації.  Виконайте `dotnet run --project src/ProjectManager.Web` із `ASPNETCORE_ENVIRONMENT=Development`.

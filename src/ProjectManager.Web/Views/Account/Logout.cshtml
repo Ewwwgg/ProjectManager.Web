@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Вихід";
+}
+<section class="mx-auto" style="max-width: 36rem">
+    <h1>Вийти з облікового запису?</h1>
+    <p>Щоб знову відкрити робочий простір, потрібно буде увійти.</p>
+    <form asp-action="Logout" method="post">
+        <button class="btn btn-primary" type="submit">Вийти</button>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Скасувати</a>
+    </form>
+</section>

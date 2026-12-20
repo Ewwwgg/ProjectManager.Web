@@ -1,0 +1,48 @@
+@model ProjectManager.Web.Models.DashboardVm
+@{
+    ViewData["Title"] = "Огляд";
+}
+<section class="pm-hero">
+    <div>
+        <p class="pm-eyebrow">РОБОЧИЙ ПРОСТІР <span aria-hidden="true">/</span> 01</p>
+        <h1>Огляд проєктів</h1>
+        <p>Відстежуйте прогрес, завдання та найближчі терміни в одному місці.</p>
+    </div>
+    <a class="btn btn-primary" href="/Projects/Create">+ Новий проєкт</a>
+</section>
+<section class="pm-metrics" aria-label="Показники">
+    <article><span class="pm-icon pm-icon-indigo" aria-hidden="true">◫</span><p>Проєкти</p><strong>@Model.Projects</strong></article>
+    <article><span class="pm-icon pm-icon-blue" aria-hidden="true">◷</span><p>Активні завдання</p><strong>@Model.Active</strong></article>
+    <article><span class="pm-icon pm-icon-green" aria-hidden="true">✓</span><p>Виконані завдання</p><strong>@Model.Completed</strong></article>
+    <article><span class="pm-icon pm-icon-orange" aria-hidden="true">!</span><p>Прострочені</p><strong>@Model.Overdue</strong></article>
+</section>
+<div class="pm-dashboard-cols">
+    <section class="pm-panel">
+        <header><h2>Прогрес проєктів</h2><a href="/Projects">Усі проєкти →</a></header>
+        @if (Model.Items.Count == 0)
+        {
+            <p class="pm-empty">Тут з’являться доступні вам проєкти.</p>
+        }
+        @foreach (var p in Model.Items)
+        {
+            <article class="pm-progress-row">
+                <div><a href="/Projects/Details/@p.Id">@p.Name</a><span>@(p.Completion)%</span></div>
+                <progress max="100" value="@p.Completion" aria-label="Виконання проєкту @p.Name">@(p.Completion)%</progress>
+            </article>
+        }
+    </section>
+    <section class="pm-panel">
+        <header><h2>Найближчі терміни</h2><a href="/Projects">До проєктів →</a></header>
+        @if (Model.Deadlines.Count == 0)
+        {
+            <p class="pm-empty">Майбутніх термінів немає.</p>
+        }
+        @foreach (var task in Model.Deadlines)
+        {
+            <article class="pm-deadline">
+                <a href="/Projects/Details/@task.ProjectId">@task.Title</a>
+                <span>@($"{task.DueDate:dd.MM.yyyy}")</span>
+            </article>
+        }
+    </section>
+</div>

@@ -1,0 +1,15 @@
+@model ProjectManager.Web.Models.ProjectInput
+@{
+    ViewData["Title"] = "Новий проєкт";
+}
+<header class="mb-3">
+    <a asp-action="Index">← Усі проєкти</a>
+    <h1 class="h2 mt-2">Новий проєкт</h1>
+</header>
+<form asp-action="Create" method="post" class="card p-4" style="max-width: 48rem">
+    <partial name="_Fields" model="Model" />
+    <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Створити проєкт</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Скасувати</a>
+    </div>
+</form>

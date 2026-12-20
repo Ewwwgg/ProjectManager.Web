@@ -1,0 +1,3 @@
+@model ProjectDetailsVm
+@{ ViewData["Title"] = Model.Project.Name; }
+<section class="pm-panel p-4"><h1>@Model.Project.Name</h1><p>@Model.Project.Description</p><h2>Завдання</h2><ul>@foreach(var item in Model.Tasks) { <li>@item.Title</li> }</ul><a asp-action="Index">До каталогу</a></section>

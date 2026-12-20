@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] · PM Studio</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+<a class="skip-link" href="#main-content">Перейти до вмісту</a>
+<div class="pm-shell">
+    <aside class="pm-sidebar">
+        <a class="pm-brand" href="/"><span class="pm-mark" aria-hidden="true">P</span><span>PM Studio<small>РОБОЧИЙ ПРОСТІР</small></span></a>
+        <nav class="pm-nav" aria-label="Головне меню">
+            <a href="/" class="@(Context.Request.Path == "/" ? "pm-current" : "")"><span aria-hidden="true">▦</span>Огляд</a>
+            <a href="/Projects" class="@(Context.Request.Path.StartsWithSegments("/Projects") ? "pm-current" : "")"><span aria-hidden="true">◫</span>Проєкти</a>
+            @if (User.IsInRole("Admin"))
+            {
+            }
+        </nav>
+        <div class="pm-sidebar-foot">IT STEP <span>·</span> Навчальний проєкт</div>
+    </aside>
+    <div class="pm-body">
+        <header class="pm-top">
+            <span class="pm-crumb">Простір <span aria-hidden="true">/</span> @(ViewData["Title"] ?? "Огляд")</span>
+            <div class="pm-account">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="btn btn-sm btn-outline-secondary">Вийти</button></form>
+            }
+            else
+            {
+                <a class="btn btn-sm btn-outline-secondary" href="/Account/Login">Увійти</a>
+            }
+            </div>
+        </header>
+        <main id="main-content" class="pm-main">
+            @if ((TempData["Status"] ?? TempData["Success"]) is string flash)
+            {
+                <p class="pm-status" role="status">@flash</p>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <p class="pm-status" data-error="true" role="alert">@error</p>
+            }
+            @RenderBody()
+        </main>
+    </div>
+</div>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    
+}
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

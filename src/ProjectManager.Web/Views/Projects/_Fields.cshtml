@@ -1,0 +1,12 @@
+@model ProjectManager.Web.Models.ProjectInput
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+<div class="mb-3">
+    <label asp-for="Name" class="form-label">Назва проєкту</label>
+    <input asp-for="Name" class="form-control" required maxlength="100">
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Description" class="form-label">Опис</label>
+    <textarea asp-for="Description" rows="5" maxlength="2000" class="form-control"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>

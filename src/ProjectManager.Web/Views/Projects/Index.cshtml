@@ -1,0 +1,44 @@
+@model List<ProjectManager.Web.Models.ProjectDto>
+@{
+    ViewData["Title"] = "Проєкти";
+    var query = Context.Request.Query["query"].ToString();
+}
+<header class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div><p class="text-secondary mb-1">Робочий простір / Проєкти</p>
+        <h1 class="h2 mb-2">Проєкти</h1>
+        <p class="mb-0">Переглядайте доступні проєкти та стежте за виконанням завдань.</p></div>
+    <a asp-action="Create" class="btn btn-primary">＋ Новий проєкт</a>
+</header>
+<form method="get" class="d-flex flex-wrap align-items-end gap-2 mb-4" aria-label="Пошук проєктів">
+    <div><label for="query" class="form-label">Назва проєкту</label>
+        <input id="query" name="query" type="search" value="@query" class="form-control" maxlength="100"></div>
+    <button class="btn btn-outline-primary" type="submit">Знайти</button>
+    @if (!string.IsNullOrEmpty(query))
+    {
+        <a asp-action="Index" class="btn btn-outline-secondary">Скинути</a>
+    }
+</form>
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Проєктів, що відповідають пошуку, немає.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+        @foreach (var project in Model)
+        {
+            var percent = Math.Clamp(Convert.ToInt32(project.Completion), 0, 100);
+            <div class="col">
+                <article class="card h-100">
+                    <div class="card-body d-flex flex-column gap-2">
+                        <h2 class="h5 text-break">@project.Name</h2>
+                        <p class="text-break flex-grow-1">@project.Description</p>
+                        <div class="d-flex justify-content-between"><span>Виконано</span><strong>@percent%</strong></div>
+                        <progress class="w-100" value="@percent" max="100" aria-label="Виконання: @project.Name">@percent%</progress>
+                        <a asp-action="Details" asp-route-id="@project.Id" class="btn btn-outline-primary align-self-start mt-2">Відкрити проєкт</a>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}
