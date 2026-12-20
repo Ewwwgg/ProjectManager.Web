@@ -1,0 +1,35 @@
+@model ProjectManager.Web.Models.TaskInput
+@{
+    var members = ViewBag.Members as IEnumerable<ProjectManager.Web.Models.MemberDto> ?? Enumerable.Empty<ProjectManager.Web.Models.MemberDto>();
+}
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+<div class="mb-3">
+    <label asp-for="Title" class="form-label">Назва завдання</label>
+    <input asp-for="Title" class="form-control" required maxlength="100">
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Description" class="form-label">Опис</label>
+    <textarea asp-for="Description" rows="4" maxlength="2000" class="form-control"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DueDate" class="form-label">Строк виконання (UTC)</label>
+    <input asp-for="DueDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control">
+    <span asp-validation-for="DueDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="AssignedUserId" class="form-label">Виконавець</label>
+    <select asp-for="AssignedUserId" class="form-select">
+        <option value="">Не призначено</option>
+        @foreach (var member in members)
+        {
+            <option value="@member.Id">@member.Name</option>
+        }
+    </select>
+    <span asp-validation-for="AssignedUserId" class="text-danger"></span>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="IsCompleted" class="form-check-input">
+    <label asp-for="IsCompleted" class="form-check-label">Завдання виконано</label>
+</div>

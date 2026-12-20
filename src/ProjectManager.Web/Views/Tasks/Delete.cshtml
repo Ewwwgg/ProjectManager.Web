@@ -1,0 +1,12 @@
+@model ProjectManager.Web.Models.TaskDto
+@{
+    ViewData["Title"] = "Видалити завдання";
+}
+<h1 class="h2 mb-3">Видалити завдання</h1>
+<div class="alert alert-warning" role="alert">
+    Ви видаляєте завдання <strong>@Model.Title</strong>. Цю дію не можна скасувати.
+</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" asp-route-projectId="@Model.ProjectId" method="post" class="d-flex flex-wrap gap-2">
+    <button type="submit" class="btn btn-danger">Підтвердити видалення</button>
+    <a asp-controller="Projects" asp-action="Details" asp-route-id="@Model.ProjectId" class="btn btn-outline-secondary">Повернутися до проєкту</a>
+</form>

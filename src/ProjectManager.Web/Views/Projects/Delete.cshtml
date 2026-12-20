@@ -1,0 +1,12 @@
+@model ProjectManager.Web.Models.ProjectDto
+@{
+    ViewData["Title"] = "Видалити проєкт";
+}
+<h1 class="h2 mb-3">Видалити проєкт</h1>
+<div class="alert alert-warning" role="alert">
+    Ви видаляєте проєкт <strong>@Model.Name</strong> разом із його завданнями. Цю дію не можна скасувати.
+</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2">
+    <button type="submit" class="btn btn-danger">Підтвердити видалення</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Повернутися до проєкту</a>
+</form>

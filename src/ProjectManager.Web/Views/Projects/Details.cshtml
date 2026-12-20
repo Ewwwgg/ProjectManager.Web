@@ -1,3 +1,122 @@
-@model ProjectDetailsVm
-@{ ViewData["Title"] = Model.Project.Name; }
-<section class="pm-panel p-4"><h1>@Model.Project.Name</h1><p>@Model.Project.Description</p><h2>Завдання</h2><ul>@foreach(var item in Model.Tasks) { <li>@item.Title</li> }</ul><a asp-action="Index">До каталогу</a></section>
+@using System.Security.Claims
+@model ProjectManager.Web.Models.ProjectDetailsVm
+@{
+    ViewData["Title"] = Model.Project.Name;
+    var id = Model.Project.Id;
+    var percent = Math.Clamp(Convert.ToInt32(Model.Project.Completion), 0, 100);
+    var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    var today = DateTime.UtcNow.Date;
+}
+<header class="mb-4">
+    <a asp-action="Index">← Усі проєкти</a>
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mt-2">
+        <div><h1 class="h2 text-break">@Model.Project.Name</h1><p class="text-break mb-0">@Model.Project.Description</p></div>
+        @if (Model.IsOwner)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Edit" asp-route-id="@id" class="btn btn-outline-primary">Редагувати</a>
+                <a asp-action="Delete" asp-route-id="@id" class="btn btn-outline-danger">Видалити</a>
+            </div>
+        }
+    </div>
+</header>
+<section class="card p-3 mb-4" aria-label="Виконання проєкту">
+    <div class="d-flex justify-content-between"><strong>Виконання проєкту</strong><strong>@percent%</strong></div>
+    <progress class="w-100 mt-2" value="@percent" max="100" aria-label="Виконано @percent відсотків">@percent%</progress>
+</section>
+<div class="row gy-4">
+    <section class="col-12 col-xl-9" aria-labelledby="tasks-heading">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h2 id="tasks-heading" class="h4 mb-0">Завдання</h2>
+            @if (Model.IsOwner)
+            {
+                <a asp-controller="Tasks" asp-action="Create" asp-route-projectId="@id" class="btn btn-primary">＋ Нове завдання</a>
+            }
+        </div>
+        <form asp-action="Details" asp-route-id="@id" method="get" aria-label="Фільтри завдань" class="row g-2 align-items-end mb-3">
+            <div class="col-12 col-md"><label for="task-query" class="form-label">Назва завдання</label><input id="task-query" name="query" type="search" class="form-control" value="@Model.Query" maxlength="100"></div>
+            <div class="col-6 col-md"><label for="task-status" class="form-label">Статус</label>
+                <select class="form-select" id="task-status" name="status">
+                    <option value="all" selected="@(string.IsNullOrEmpty(Model.Status) || Model.Status == "all")">Усі</option>
+                    <option value="active" selected="@(Model.Status == "active")">Активні</option>
+                    <option value="completed" selected="@(Model.Status == "completed")">Завершені</option>
+                    <option value="overdue" selected="@(Model.Status == "overdue")">Прострочені</option>
+                </select>
+            </div>
+            <div class="col-6 col-md"><label for="task-sort" class="form-label">Сортувати за</label>
+                <select class="form-select" id="task-sort" name="sort">
+                    <option value="deadline" selected="@(string.IsNullOrEmpty(Model.Sort) || Model.Sort == "deadline")">Строком</option>
+                    <option value="title" selected="@(Model.Sort == "title")">Назвою</option>
+                    <option value="status" selected="@(Model.Sort == "status")">Статусом</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-auto"><button type="submit" class="btn btn-outline-primary">Застосувати</button></div>
+        </form>
+        @if (Model.Tasks.Count == 0)
+        {
+            <p class="alert alert-info">Немає завдань, які відповідають вибраним фільтрам.</p>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-2">
+                @foreach (var task in Model.Tasks)
+                {
+                    var assignee = Model.Members.FirstOrDefault(m => m.Id == task.AssignedUserId);
+                    var overdue = task.DueDate.HasValue && task.DueDate.Value.Date < today && !task.IsCompleted;
+                    <article class="card p-3">
+                        <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+                            <h3 class="h6 text-break mb-0">@task.Title</h3>
+                            @if (task.IsCompleted) { <span class="badge text-bg-success">Завершено</span> }
+                            else if (overdue) { <span class="badge text-bg-danger">Прострочено</span> }
+                            else { <span class="badge text-bg-primary">Активне</span> }
+                        </div>
+                        <p class="text-break my-2">@task.Description</p>
+                        <p class="small mb-2"><strong>Строк:</strong> @(task.DueDate?.ToString("dd.MM.yyyy") ?? "Не вказано") <span class="mx-1">·</span> <strong>Виконавець:</strong> @(assignee?.Name ?? "Не призначено")</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            @if (Model.IsOwner || (currentUserId is not null && task.AssignedUserId == currentUserId))
+                            {
+                                <form asp-controller="Tasks" asp-action="Toggle" asp-route-id="@task.Id" method="post">
+                                    <input type="hidden" name="projectId" value="@id">
+                                    <input type="hidden" name="isCompleted" value="@(!task.IsCompleted ? "true" : "false")">
+                                    <button type="submit" class="btn btn-sm btn-outline-success">@(task.IsCompleted ? "Повернути в роботу" : "Позначити виконаним")</button>
+                                </form>
+                            }
+                            @if (Model.IsOwner)
+                            {
+                                <a asp-controller="Tasks" asp-action="Edit" asp-route-id="@task.Id" asp-route-projectId="@id" class="btn btn-sm btn-outline-primary">Редагувати</a>
+                                <a asp-controller="Tasks" asp-action="Delete" asp-route-id="@task.Id" asp-route-projectId="@id" class="btn btn-sm btn-outline-danger">Видалити</a>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+    <section class="col-12 col-xl-3" aria-labelledby="members-heading">
+        <h2 id="members-heading" class="h4">Учасники</h2>
+        @if (Model.Members.Count == 0)
+        {
+            <p>Учасників ще не додано.</p>
+        }
+        else
+        {
+            <ul class="list-group mb-3">
+                @foreach (var member in Model.Members)
+                {
+                    <li class="list-group-item text-break"><strong>@member.Name</strong>
+                        @if (member.Id == Model.Project.OwnerId) { <span class="badge text-bg-secondary">Власник</span> }
+                    </li>
+                }
+            </ul>
+        }
+        @if (Model.IsOwner)
+        {
+            <form asp-action="AddMember" asp-route-id="@id" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                <label class="form-label" for="member-email">Email зареєстрованого учасника</label>
+                <input class="form-control mb-2" type="email" id="member-email" name="email" maxlength="256" autocomplete="off" required>
+                <button class="btn btn-outline-primary btn-sm" type="submit">Додати учасника</button>
+            </form>
+        }
+    </section>
+</div>

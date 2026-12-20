@@ -1,0 +1,16 @@
+@model ProjectManager.Web.Models.TaskInput
+@{
+    ViewData["Title"] = "Нове завдання";
+    var projectId = ViewBag.ProjectId;
+}
+<header class="mb-3">
+    <a asp-controller="Projects" asp-action="Details" asp-route-id="@projectId">← До проєкту</a>
+    <h1 class="h2 mt-2">Нове завдання</h1>
+</header>
+<form asp-action="Create"  asp-route-projectId="@projectId" method="post" class="card p-4" style="max-width: 48rem">
+    <partial name="_Fields" model="Model" />
+    <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Створити завдання</button>
+        <a asp-controller="Projects" asp-action="Details" asp-route-id="@projectId" class="btn btn-outline-secondary">Скасувати</a>
+    </div>
+</form>
