@@ -48,6 +48,7 @@ builder.Services.AddRazorPages();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<JwtTokenService>();
+builder.Services.AddHostedService<DeadlineReminderWorker>();
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("sql-server");
 builder.Services.AddRateLimiter(o => {
     o.RejectionStatusCode = 429;

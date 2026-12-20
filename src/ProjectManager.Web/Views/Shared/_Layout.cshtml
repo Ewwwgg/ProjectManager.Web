@@ -17,6 +17,7 @@
             <a href="/" class="@(Context.Request.Path == "/" ? "pm-current" : "")"><span aria-hidden="true">▦</span>Огляд</a>
             <a href="/Projects" class="@(Context.Request.Path.StartsWithSegments("/Projects") ? "pm-current" : "")"><span aria-hidden="true">◫</span>Проєкти</a>
             <a href="/Home/Workspace" class="@(Context.Request.Path.StartsWithSegments("/Home/Workspace") ? "pm-current" : "")"><span aria-hidden="true">✓</span>Завдання</a>
+            <a href="/Notifications" class="@(Context.Request.Path.StartsWithSegments("/Notifications") ? "pm-current" : "")"><span aria-hidden="true">◉</span>Сповіщення <span data-notification-count class="pm-nav-badge" hidden></span></a>
             <a href="/Account/Profile"><span aria-hidden="true">⚙</span>Налаштування</a>
             @if (User.IsInRole("Admin"))
             {
@@ -57,7 +58,7 @@
 </div>
 @if (User.Identity?.IsAuthenticated == true)
 {
-    
+    <script src="~/js/navigation.js" asp-append-version="true" defer></script>
 }
 @await RenderSectionAsync("Scripts", required: false)
 </body>

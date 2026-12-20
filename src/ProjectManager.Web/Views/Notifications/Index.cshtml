@@ -1,0 +1,48 @@
+@model ProjectManager.Web.Models.NotificationsVm
+@{
+    ViewData["Title"] = "Сповіщення";
+}
+<section>
+    <p class="text-uppercase small fw-semibold text-secondary">Робочий простір</p>
+    <h1>Сповіщення <span class="badge rounded-pill text-bg-primary fs-6 align-middle">@Model.UnreadCount непрочитаних</span></h1>
+    <p>Призначення, зміни в проєктах і найближчі терміни.</p>
+    <div class="d-flex gap-2 flex-wrap mb-4">
+        <a class="btn @(Model.OnlyUnread ? "btn-outline-secondary" : "btn-primary")" asp-action="Index" asp-route-unread="false">Усі</a>
+        <a class="btn @(Model.OnlyUnread ? "btn-primary" : "btn-outline-secondary")" asp-action="Index" asp-route-unread="true">Непрочитані</a>
+        @if (Model.UnreadCount > 0)
+        {
+            <form method="post" asp-action="ReadAll">
+                <button class="btn btn-outline-secondary" type="submit">Прочитати всі</button>
+            </form>
+        }
+    </div>
+    @if (Model.Items.Count == 0)
+    {
+        <p>Сповіщень немає.</p>
+    }
+    <ul class="list-unstyled d-grid gap-3">
+        @foreach (var item in Model.Items)
+        {
+            <li class="card border-0 shadow-sm px-4 py-3">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                    <div class="text-break">
+                        <p class="@(item.IsRead ? "" : "fw-bold") mb-1">@item.Message</p>
+                        <small class="text-secondary"><time datetime="@item.CreatedAt.ToString("O")">@item.CreatedAt.ToString("dd.MM.yyyy HH:mm") UTC</time></small>
+                        @if (item.ProjectId is int projectId)
+                        {
+                            <a asp-controller="Projects" asp-action="Details" asp-route-id="@projectId" class="ms-2">Перейти до проєкту</a>
+                        }
+                    </div>
+                    @if (!item.IsRead)
+                    {
+                        <form asp-action="MarkRead" method="post">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <input type="hidden" name="unread" value="@(Model.OnlyUnread ? "true" : "false")" />
+                            <button class="btn btn-outline-primary btn-sm" type="submit">Позначити прочитаним</button>
+                        </form>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+</section>
