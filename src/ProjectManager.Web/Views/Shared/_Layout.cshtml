@@ -18,6 +18,7 @@
             <a href="/Projects" class="@(Context.Request.Path.StartsWithSegments("/Projects") ? "pm-current" : "")"><span aria-hidden="true">◫</span>Проєкти</a>
             @if (User.IsInRole("Admin"))
             {
+                <a href="/Admin"><span aria-hidden="true">◎</span>Користувачі</a>
             }
         </nav>
         <div class="pm-sidebar-foot">IT STEP <span>·</span> Навчальний проєкт</div>

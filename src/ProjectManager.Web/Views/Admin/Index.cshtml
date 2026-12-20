@@ -1,0 +1,58 @@
+@model ProjectManager.Web.Models.AdminUsersVm
+@inject Microsoft.AspNetCore.Identity.UserManager<ProjectManager.Web.Models.ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Користувачі та ролі";
+    var ownId = UserManager.GetUserId(User);
+}
+<section>
+    <p class="text-uppercase small fw-semibold text-secondary">Адміністрування</p>
+    <h1>Користувачі та ролі</h1>
+    <p>Керуйте ролями команди. Власні ролі на цій сторінці змінити не можна.</p>
+    <form method="get" asp-action="Index" class="d-flex gap-2 mb-4 flex-wrap">
+        <label for="q" class="visually-hidden">Ім’я або електронна пошта</label>
+        <input id="q" name="q" value="@Model.Filter" maxlength="100" type="search" class="form-control" style="max-width: 23rem" placeholder="Ім’я або електронна пошта" />
+        <button class="btn btn-outline-primary" type="submit">Знайти</button>
+    </form>
+    @if (Model.Users.Count == 0)
+    {
+        <p>За цим запитом нікого не знайдено.</p>
+    }
+    <div class="row g-3">
+        @foreach (var user in Model.Users)
+        {
+            <div class="col-12 col-xl-6">
+                <article class="card h-100 p-4 border-0 shadow-sm">
+                    <h2 class="h5 text-break">@user.DisplayName</h2>
+                    <p class="text-secondary text-break">@user.Email</p>
+                    @if (user.Id == ownId)
+                    {
+                        <p class="mb-0"><strong>Ви:</strong> @string.Join(", ", user.Roles)</p>
+                    }
+                    else
+                    {
+                        <form asp-action="UpdateRoles" method="post">
+                            <input type="hidden" name="UserId" value="@user.Id" />
+                            <fieldset>
+                                <legend class="h6">Ролі</legend>
+                                <div class="d-flex flex-wrap gap-3 mb-3">
+                                    @foreach (var role in Model.RoleNames)
+                                    {
+                                        <label class="d-inline-flex gap-1 align-items-center">
+                                            <input class="form-check-input mt-0" name="Roles" type="checkbox" value="@role" checked="@user.Roles.Contains(role)" />
+                                            @role
+                                        </label>
+                                    }
+                                </div>
+                            </fieldset>
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Зберегти ролі</button>
+                        </form>
+                    }
+                </article>
+            </div>
+        }
+    </div>
+    <nav aria-label="Сторінки списку" class="d-flex gap-2 mt-4">
+        @if (Model.Page > 1) { <a class="btn btn-outline-secondary" asp-route-q="@Model.Filter" asp-route-page="@(Model.Page - 1)">Назад</a> }
+        @if (Model.HasNextPage) { <a class="btn btn-outline-secondary" asp-route-q="@Model.Filter" asp-route-page="@(Model.Page + 1)">Далі</a> }
+    </nav>
+</section>

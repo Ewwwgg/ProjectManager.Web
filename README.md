@@ -1,6 +1,6 @@
 # ProjectManager.Web
 
-Етап: **controllers**. Додати власну реєстрацію та входження через Identity.
+Етап: **identity**. Додати управління ролями та Identity Razor Pages.
 
 Навчальний проєкт IT STEP, Скіденець Єгор (PV411).
 
